@@ -152,21 +152,29 @@ void onButtonPressed(uint8_t idx)
                     bankLabelDirty = true;
                     sendPresetSysEx(newPreset);
                 }
-            } else if (fnId >= 120 && fnId <= 143) {
-                uint8_t targetPreset = fnId - 120;
+            } else if (fnId >= 120 && fnId <= 145) {
+                uint8_t targetPreset = (fnId == 144) ? 24 : (fnId == 145) ? 25 : fnId - 120;
                 uint8_t cur = controls.getPreset();
                 if (targetPreset != cur) {
-                    navPresetCursor = targetPreset;
+                    if (targetPreset < 24) navPresetCursor = targetPreset;
                     controls.setPreset(targetPreset);
                     pendingPresetSave = true;
                     pendingFullRedraw = true;
                     lastPresetNavTime = millis();
-                    snprintf(deviceLabel, sizeof(deviceLabel), "Preset %d", targetPreset + 1);
-                    const char* pName = controls.getPresetName(targetPreset);
-                    if (pName[0] != '\0')
-                        strncpy(bankLabel, pName, sizeof(bankLabel));
-                    else
-                        snprintf(bankLabel, sizeof(bankLabel), "Preset %d", targetPreset + 1);
+                    if (targetPreset == 24) {
+                        strncpy(deviceLabel, "Track", sizeof(deviceLabel));
+                        strncpy(bankLabel, "Global", sizeof(bankLabel));
+                    } else if (targetPreset == 25) {
+                        strncpy(deviceLabel, "Device", sizeof(deviceLabel));
+                        strncpy(bankLabel, "Device", sizeof(bankLabel));
+                    } else {
+                        snprintf(deviceLabel, sizeof(deviceLabel), "Preset %d", targetPreset + 1);
+                        const char* pName = controls.getPresetName(targetPreset);
+                        if (pName[0] != '\0')
+                            strncpy(bankLabel, pName, sizeof(bankLabel));
+                        else
+                            snprintf(bankLabel, sizeof(bankLabel), "Preset %d", targetPreset + 1);
+                    }
                     deviceLabelDirty = true;
                     bankLabelDirty = true;
                     sendPresetSysEx(targetPreset);
