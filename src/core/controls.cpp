@@ -164,6 +164,8 @@ void ControlsManager::setDefaults() {
                     setButtonShort(_preset, i, MIDI_CC, fnId, 7, false);
                     _presets[_preset].buttons_short[i].isFunction = true;
                     _presets[_preset].buttons_short[i].fnId = fnId;
+                    const char* btnName25 = json.getDoc()["25"]["btn_names"][String(i)] | "";
+                    strncpy(_presets[_preset].buttons_short[i].controlName, btnName25, sizeof(_presets[_preset].buttons_short[i].controlName) - 1);
                 } else {
                     setButtonShort(_preset, i, MIDI_CC, 20 + i, 7, false);
                 }

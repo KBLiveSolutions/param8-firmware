@@ -463,7 +463,7 @@ void onSysEx(const uint8_t *sysex, size_t len, bool fromSerial)
     uint8_t preset = sysex[3];
     uint8_t idx = sysex[4];
     uint8_t isButton = sysex[5];
-    if (preset > 24 || idx >= 8) break;
+    if (preset > 25 || idx >= 8) break;
 
     char name[20] = {0};
     size_t nameLen = 0;
