@@ -241,13 +241,13 @@ void ControlsManager::onMidiValueChange(uint8_t channel, uint8_t control, uint8_
                 encoders.positions[i] = value;
             }
         }
-        if (getButtonShort(i).channel == channel && getButtonShort(i).number == control) {
+        if (channel == 7 && getButtonShort(i).isFunction && getButtonShort(i).fnId == control) {
+            getButtonShort(i).value = value;
+            faders[i]->updateButtonName(value > 63);
+        } else if (!getButtonShort(i).isFunction && getButtonShort(i).channel == channel && getButtonShort(i).number == control) {
             getButtonShort(i).value = value;
             bool on = (getButtonShort(i).type == MIDI_NOTE) ? (value == 127) : (value > 63);
             faders[i]->updateButtonName(on);
-        } else if (channel == 7 && getButtonShort(i).isFunction && getButtonShort(i).fnId == control) {
-            getButtonShort(i).value = value;
-            faders[i]->updateButtonName(value > 63);
         }
     }
 }

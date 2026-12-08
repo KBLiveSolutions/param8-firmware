@@ -21,6 +21,18 @@ v1.1.1 — in progress
     - actions.cpp split into focused modules: smooth, settings_mode, latch,
       shift, encoders_handler, buttons_handler.
 
+    Bug fixes :
+
+    - Fixed: in Global mode, reassigning a button's function from the editor
+      did not update the LED state of the new assignment. The firmware was
+      matching incoming LED feedback CCs by the button's original slot number
+      instead of its current function ID, so after a swap the wrong buttons
+      lit up. LED feedback now routes exclusively by fnId for function buttons.
+
+    - Fixed: when a Global button is reassigned from the editor, the firmware
+      now notifies the DAW script (SysEx 0x1D forwarded via USB MIDI) so Live
+      can immediately re-sync all button LED states.
+
 --------------------------------------------------------------------------------
 
 v1.1.0 — 2026-11-20

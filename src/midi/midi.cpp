@@ -572,6 +572,11 @@ void onSysEx(const uint8_t *sysex, size_t len, bool fromSerial)
     if (idx >= 8) break;
     controls.getButtonShortAt(24, idx).fnId = fnId;
     json.getDoc()["global"]["btn"][String(idx)] = fnId;
+    if (fromSerial) {
+      // Forward to Python script so Live can re-sync button LEDs
+      uint8_t fwdPkt[6] = { 0xF0, 0x6F, 0x1D, idx, fnId, 0xF7 };
+      usb_midi.write(fwdPkt, 6);
+    }
     break;
   }
   case 0x1E:
