@@ -2,6 +2,27 @@
   param8 Firmware Changelog
 ================================================================================
 
+v1.1.1 — in progress
+--------------------
+
+    Device mode :
+
+    - Buttons 3 and 4 (Device On / Capture) in Device mode are now configurable
+      from a new Device tab in the editor. Any DAW action can be assigned.
+
+    - Go to Preset now includes Global and Device as destinations.
+
+    Editor :
+
+    - New Device tab to configure the two assignable buttons in Device mode.
+
+    Internal :
+
+    - actions.cpp split into focused modules: smooth, settings_mode, latch,
+      shift, encoders_handler, buttons_handler.
+
+--------------------------------------------------------------------------------
+
 v1.1.0 — 2026-11-20
 --------------------
  
