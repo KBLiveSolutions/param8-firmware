@@ -154,11 +154,16 @@ void ControlsManager::setDefaults() {
                 const char* btnName24 = json.getDoc()["24"]["btn_names"][String(i)] | "";
                 strncpy(_presets[24].buttons_short[i].controlName, btnName24, sizeof(_presets[24].buttons_short[i].controlName) - 1);
             } else if (_preset == 25) {
-                // Device: encoders CC 10-17, buttons CC 20-27 (button 3: CC 29 = Capture)
+                // Device: encoders CC 10-17, buttons CC 20-27
+                // Buttons 2 (Device On) and 3 (Capture) are user-configurable
                 setEncoder(_preset, i, MIDI_CC, 10 + i, 7);
-                if (i == 3) {
-                    // Capture: CC 29 → capture_midi() via Remote Script interception
-                    setButtonShort(_preset, i, MIDI_CC, 29, 7, false);
+                if (i == 2 || i == 3) {
+                    uint8_t defaultFnId = (i == 2) ? 22 : 29;
+                    int saved = json.getDoc()["device"]["btn"][String(i)] | -1;
+                    uint8_t fnId = (saved >= 0 && saved <= 127) ? (uint8_t)saved : defaultFnId;
+                    setButtonShort(_preset, i, MIDI_CC, fnId, 7, false);
+                    _presets[_preset].buttons_short[i].isFunction = true;
+                    _presets[_preset].buttons_short[i].fnId = fnId;
                 } else {
                     setButtonShort(_preset, i, MIDI_CC, 20 + i, 7, false);
                 }

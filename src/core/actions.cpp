@@ -129,7 +129,10 @@ void updateFaderTitles()
                 "Track -", "Track +", "Device On", "Capture",
                 "Device -", "Device +", "Bank -", "Bank +"
             };
-            snprintf(buf, sizeof(buf), buttonNames[i]);
+            if ((i == 2 || i == 3) && controls.getButtonShort(i).controlName[0] != '\0')
+                snprintf(buf, sizeof(buf), "%s", controls.getButtonShort(i).controlName);
+            else
+                snprintf(buf, sizeof(buf), "%s", buttonNames[i]);
         } else if (controls.getPreset() == 24) {
             MidiControl& btn = controls.getButtonShort(i);
             snprintf(buf, sizeof(buf), "%s", btn.controlName[0] != '\0' ? btn.controlName : "");

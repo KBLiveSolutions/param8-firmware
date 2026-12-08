@@ -750,6 +750,28 @@ void onSysEx(const uint8_t *sysex, size_t len, bool fromSerial)
     }
     break;
   }
+  case 0x2B:
+  {
+    // Request device button config: F0 6F 2B 00 F7
+    // Reply via serial with 0x2C for each configurable button (indices 2 and 3)
+    for (uint8_t i = 2; i <= 3; i++) {
+      uint8_t pkt[6] = { 0xF0, 0x6F, 0x2C, i, controls.getButtonShortAt(25, i).fnId, 0xF7 };
+      serialEditorSend(pkt, 6);
+      delay(2);
+    }
+    break;
+  }
+  case 0x2C:
+  {
+    // Set device button fnId: F0 6F 2C <idx> <fnId> F7
+    uint8_t idx  = sysex[3];
+    uint8_t fnId = sysex[4];
+    if (idx != 2 && idx != 3) break;
+    controls.getButtonShortAt(25, idx).fnId = fnId;
+    json.getDoc()["device"]["btn"][String(idx)] = (int)fnId;
+    json.save();
+    break;
+  }
   default:
     break;
   }
