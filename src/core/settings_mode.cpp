@@ -19,6 +19,7 @@ struct FaderSaveState {
     bool disabled, dimmed, showingValue, valueOnly;
     bool isQuantized;
     uint8_t numQuantizedItems;
+    bool buttonState;
 };
 static FaderSaveState settingsSaved[6];
 
@@ -40,6 +41,7 @@ void enterSettingsMode() {
         strncpy(settingsSaved[i].buttonName, faders[i]->buttonName, 20);
         strncpy(settingsSaved[i].buttonText, faders[i]->buttonText, 20);
         settingsSaved[i].value             = faders[i]->value;
+        settingsSaved[i].buttonState       = faders[i]->buttonState;
         settingsSaved[i].disabled          = faders[i]->disabled;
         settingsSaved[i].dimmed            = faders[i]->dimmed;
         settingsSaved[i].showingValue      = faders[i]->showingValue;
@@ -232,6 +234,7 @@ void restoreSettingsFaders() {
         strncpy(faders[i]->buttonName, settingsSaved[i].buttonName, 20);
         strncpy(faders[i]->buttonText, settingsSaved[i].buttonText, 20);
         faders[i]->value             = settingsSaved[i].value;
+        faders[i]->buttonState       = settingsSaved[i].buttonState;
         faders[i]->disabled          = settingsSaved[i].disabled;
         faders[i]->dimmed            = settingsSaved[i].dimmed;
         faders[i]->showingValue      = settingsSaved[i].showingValue;
