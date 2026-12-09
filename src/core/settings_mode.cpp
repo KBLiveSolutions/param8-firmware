@@ -130,7 +130,7 @@ void drawSettingsPage() {
     faders[5]->valueOnly   = false;
     faders[5]->showingValue = false;
     faders[5]->isQuantized = false;
-    faders[5]->buttonState = deviceLocked;
+    faders[5]->buttonState = !deviceLocked;
     strncpy(faders[5]->buttonText, "Dev.Lock", 20);
     strncpy(faders[5]->buttonName, "Dev.Lock", 20);
     faders[5]->draw();

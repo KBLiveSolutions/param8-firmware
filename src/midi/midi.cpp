@@ -350,6 +350,8 @@ void onSysEx(const uint8_t *sysex, size_t len, bool fromSerial)
     }
     uint8_t preset = controls.getPreset();
     sendPresetSysEx(preset);
+    { uint8_t lockPkt[5] = {0xF0, 0x6F, 0x2A, (uint8_t)(deviceLocked ? 1 : 0), 0xF7};
+      usb_midi.write(lockPkt, 5); }
     if (!wasConnected && scriptOk && !isSelectingPreset()) {
       if (preset == 25 || preset == 24) {
         updateFaderTitles();

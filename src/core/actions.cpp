@@ -31,6 +31,7 @@ void initActionSettings() {
     revertSmoothSync     = json.getDoc()["revertSmoothSync"] | false;
     latchSmoothSyncStep  = (uint8_t)constrain((int)(json.getDoc()["latchSmoothSyncStep"]  | 2), 0, SYNC_STEPS - 1);
     revertSmoothSyncStep = (uint8_t)constrain((int)(json.getDoc()["revertSmoothSyncStep"] | 2), 0, SYNC_STEPS - 1);
+    deviceLocked = (bool)(json.getDoc()["deviceLocked"] | false);
     uint8_t p = controls.getPreset();
     navPresetCursor = (p < 24) ? p : 0;
 }

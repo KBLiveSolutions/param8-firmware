@@ -21,6 +21,16 @@ v1.1.1 — in progress
     - actions.cpp split into focused modules: smooth, settings_mode, latch,
       shift, encoders_handler, buttons_handler.
 
+    Device Lock :
+
+    - Device Lock LED is now lit when the device is in independent navigation
+      mode (free to navigate), and off when following the blue hand. Previously
+      the LED was inverted.
+
+    - Device Lock state (independent vs follow) and LED brightness preference
+      are now persisted across reboots. The firmware restores both on startup
+      and informs the DAW script immediately on reconnect.
+
     Bug fixes :
 
     - Fixed: in Global mode, reassigning a button's function from the editor
