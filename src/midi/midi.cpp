@@ -564,6 +564,14 @@ void onSysEx(const uint8_t *sysex, size_t len, bool fromSerial)
     if (idx >= 8) break;
     controls.getEncoderAt(24, idx).fnId = fnId;
     json.getDoc()["global"]["enc"][String(idx)] = fnId;
+    if (fromSerial) {
+      uint8_t fwdPkt[6] = { 0xF0, 0x6F, 0x1C, idx, fnId, 0xF7 };
+      usb_midi.write(fwdPkt, 6);
+      if (controls.getPreset() == 24) {
+        updateFaderTitles();
+        showDisplay();
+      }
+    }
     break;
   }
   case 0x1D:
