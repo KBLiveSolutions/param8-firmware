@@ -47,6 +47,7 @@ void setup() {
   int savedBrightness = json.getDoc()["brightness"] | 1;
   setBrightness(savedBrightness);
   ledsDimOff = (bool)(json.getDoc()["ledsDimOff"] | 0);
+  applyLedDimOff();
   initActionSettings();
   updateFaderTitles();
   updateFaderValues();
