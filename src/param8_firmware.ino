@@ -46,8 +46,7 @@ void setup() {
   screenSaverDelay = (unsigned long)savedSS * 1000UL;
   int savedBrightness = json.getDoc()["brightness"] | 1;
   setBrightness(savedBrightness);
-  ledsDimOff = (bool)(json.getDoc()["ledsDimOff"] | 0);
-  applyLedDimOff();
+  ledsDimOff = json.getDoc()["ledsDimOff"] | false;
   initActionSettings();
   updateFaderTitles();
   updateFaderValues();
@@ -57,6 +56,7 @@ void setup() {
   setupButtons();
   Serial.println("[boot] setupLeds");
   setupLeds();
+  applyLedDimOff();
 #ifndef DEBUG_BUILD
   watchdog_enable(8000, true);
 #endif

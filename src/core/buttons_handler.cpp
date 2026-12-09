@@ -56,7 +56,7 @@ void onButtonPressed(uint8_t idx)
             { uint8_t pkt[5] = {0xF0, 0x6F, 0x29, ledsDimOff ? (uint8_t)1 : (uint8_t)0, 0xF7};
               serialEditorSend(pkt, 5); }
             json.getDoc()["ledsDimOff"] = (bool)ledsDimOff;
-            markSettingsPendingSave();
+            json.save();
         } else if (idx == 5) {
             deviceLocked = !deviceLocked;
             faders[5]->buttonState = !deviceLocked;
