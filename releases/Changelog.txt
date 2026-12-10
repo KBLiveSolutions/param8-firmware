@@ -31,6 +31,11 @@ v1.1.1 — in progress
       are now persisted across reboots. The firmware restores both on startup
       and informs the DAW script immediately on reconnect.
 
+    - In Device Lock (independent navigation) mode, the selected track in
+      Live is no longer changed when navigating tracks on the device. Track
+      navigation moves the display track independently without affecting Live's
+      selection.
+
     Global mode — display :
 
     - In Dynamic layout, valueOnly display mode (value shown at rest, no param
