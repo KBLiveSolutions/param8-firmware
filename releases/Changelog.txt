@@ -27,6 +27,10 @@ v1.1.1 — in progress
       mode (free to navigate), and off when following the blue hand. Previously
       the LED was inverted.
 
+    - Fixed: the Device Lock button LED in the settings page was showing the
+      opposite state (lit when following, dark when independent). The LED now
+      correctly reflects the active mode as soon as the button is pressed.
+
     - Device Lock state (independent vs follow) and LED brightness preference
       are now persisted across reboots. The firmware restores both on startup
       and informs the DAW script immediately on reconnect.

@@ -59,7 +59,7 @@ void onButtonPressed(uint8_t idx)
             json.save();
         } else if (idx == 5) {
             deviceLocked = !deviceLocked;
-            faders[5]->buttonState = !deviceLocked;
+            faders[5]->buttonState = deviceLocked;
             faders[5]->draw();
             flushDisplays();
             json.getDoc()["deviceLocked"] = (bool)deviceLocked;
