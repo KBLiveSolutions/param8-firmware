@@ -223,7 +223,7 @@ void ControlsManager::setDefaults() {
 void ControlsManager::onMidiValueChange(uint8_t channel, uint8_t control, uint8_t value) {
     
     for (int i = 0; i < 8; ++i) {
-        if (getEncoder(i).channel == channel && getEncoder(i).number == control) {
+        if (!getEncoder(i).isFunction && getEncoder(i).channel == channel && getEncoder(i).number == control) {
             getEncoder(i).value = value;
             faders[i]->setValue(value);
             encoders.positions[i] = value;

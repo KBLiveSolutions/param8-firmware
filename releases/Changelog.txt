@@ -31,6 +31,50 @@ v1.1.1 — in progress
       are now persisted across reboots. The firmware restores both on startup
       and informs the DAW script immediately on reconnect.
 
+    Global mode — display :
+
+    - In Dynamic layout, valueOnly display mode (value shown at rest, no param
+      name) now follows the function ID of each slot rather than a fixed slot
+      position. Reassigning BPM, Scene Select, Song Position etc. to any slot
+      now correctly shows the value-only layout wherever the function lives.
+      Conversely, moving a regular param into a slot that previously held one
+      of these functions no longer inherits the value-only display.
+
+    - Groove (fn 63) is no longer value-only: it correctly shows the "Groove"
+      label alongside its percentage value.
+
+    - BPM, Scene Select and Song Position now display their current Live values
+      immediately when entering Global mode or at boot (instead of showing
+      "---" until an encoder is moved).
+
+    - Parameter names are now sent for all named Global functions (Master Vol.,
+      Cue Vol., Volume, Pan, Sends, Groove, Selected Param.) when entering
+      Global mode, so the Dynamic layout shows them without an encoder move.
+
+    - Selected Parameter name is truncated to 14 characters to prevent long
+      names (e.g. "Global Groove Amount") from overflowing the display area.
+
+    - drawTitle() and drawFaderDynamic() now disable Adafruit GFX text
+      wrapping and truncate strings that exceed 128 px, preventing overflow
+      text from appearing on the next display line.
+
+    - Global mode fader values now populate correctly at boot when the device
+      is already in Global mode (previously required a manual preset switch to
+      trigger the first update).
+
+    Global mode — editor :
+
+    - Reassigning a Global encoder function from the editor now swaps the
+      displaced function to the vacated slot instead of leaving two slots
+      carrying the same function ID.
+
+    - The firmware now notifies the DAW script (SysEx 0x27 forwarded via USB
+      MIDI) after each editor Save, so the Python fn_map is rebuilt and all
+      fader values are re-pushed immediately.
+
+    - Incoming CC values from Live no longer overwrite the position of function
+      encoders (which are driven by Live listeners, not by CC feedback).
+
     Bug fixes :
 
     - Fixed: in Global mode, reassigning a button's function from the editor

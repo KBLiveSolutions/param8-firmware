@@ -98,7 +98,16 @@ void updateFaderTitles()
         MidiControl& enc = controls.getEncoder(i);
         faders[i]->buttonState = false;
         faders[i]->buttonHeld = false;
-        faders[i]->valueOnly = (preset == 24 && (i == 2 || i == 3 || i == 6));
+        {
+            bool isValueOnly = false;
+            if (preset == 24) {
+                uint8_t fnId = enc.fnId;
+                isValueOnly = fnId == 42 || fnId == 43 || fnId == 46 ||
+                              fnId == 59 || fnId == 60 || fnId == 62 ||
+                              fnId == 76;
+            }
+            faders[i]->valueOnly = isValueOnly;
+        }
         bool isPresetSelector = enc.isFunction && enc.fnId == 58;
         faders[i]->isQuantized = isPresetSelector;
         faders[i]->numQuantizedItems = isPresetSelector ? 24 : 0;

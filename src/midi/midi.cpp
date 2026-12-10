@@ -562,6 +562,19 @@ void onSysEx(const uint8_t *sysex, size_t len, bool fromSerial)
     uint8_t idx  = sysex[3];
     uint8_t fnId = sysex[4];
     if (idx >= 8) break;
+    uint8_t oldFnId = controls.getEncoderAt(24, idx).fnId;
+    // Swap: if another slot already has fnId, give it this slot's old fnId
+    for (int j = 0; j < 8; ++j) {
+      if (j != idx && controls.getEncoderAt(24, j).fnId == fnId) {
+        controls.getEncoderAt(24, j).fnId = oldFnId;
+        json.getDoc()["global"]["enc"][String(j)] = oldFnId;
+        if (fromSerial) {
+          uint8_t swapPkt[6] = { 0xF0, 0x6F, 0x1C, (uint8_t)j, oldFnId, 0xF7 };
+          usb_midi.write(swapPkt, 6);
+        }
+        break;
+      }
+    }
     controls.getEncoderAt(24, idx).fnId = fnId;
     json.getDoc()["global"]["enc"][String(idx)] = fnId;
     if (fromSerial) {
@@ -721,6 +734,10 @@ void onSysEx(const uint8_t *sysex, size_t len, bool fromSerial)
     // Explicit save-to-flash from editor (sent after a full preset Send)
     json.save();
     if (!isSelectingPreset()) { updateFaderTitles(); showDisplay(); }
+    if (fromSerial) {
+      uint8_t pkt[5] = { 0xF0, 0x6F, 0x27, 0x00, 0xF7 };
+      usb_midi.write(pkt, 5);
+    }
     break;
   }
   case 0x29:

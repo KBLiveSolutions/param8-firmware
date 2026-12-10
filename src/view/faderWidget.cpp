@@ -98,15 +98,22 @@ void FaderWidget::drawTitle() {
     display.fillRect(area_x, area_y, area_w, area_h, 0);
 
     display.setFont(DYNAMIC_LAYOUT_BOLD ? &MiscFixed7x13Bpt7b : &MiscFixed7x13pt7b);
+    display.setTextWrap(false);
     if(strcmp(paramName, "******") != 0){
-        int param_width = getStrWidth(display, title);
+        char truncated[20];
+        strncpy(truncated, title, sizeof(truncated));
+        truncated[sizeof(truncated)-1] = '\0';
+        while (strlen(truncated) > 1 && getStrWidth(display, truncated) > 128)
+            truncated[strlen(truncated)-1] = '\0';
+        int param_width = getStrWidth(display, truncated);
         int param_x = x_offset + (128 - param_width) / 2;
         int param_y = y_offset + ((boutonNumber > 3) ? 12 : 22);
         display.setCursor(param_x, param_y);
         display.setTextColor(dimmed ? 6 : 15);
-        display.print(title);
+        display.print(truncated);
     }
     display.setFont(NULL);
+    display.setTextWrap(true);
     drawSeparators();
 }
 
@@ -217,6 +224,7 @@ void FaderWidget::drawFaderDynamic() {
         }
 
         display.setFont(DYNAMIC_LAYOUT_BOLD ? &MiscFixed7x13Bpt7b : &MiscFixed7x13pt7b);
+        display.setTextWrap(false);
         int text_width = getStrWidth(display, displayText);
         int text_y = BAR_Y + 11;
         int TEXT_MAX = area_w;
