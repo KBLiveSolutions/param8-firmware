@@ -149,9 +149,11 @@ void ControlsManager::setDefaults() {
                 _presets[24].encoder[i].isFunction = true;
                 _presets[24].buttons_short[i].fnId = json.getDoc()["global"]["btn"][String(i)] | 1;
                 _presets[24].buttons_short[i].isFunction = true;
-                const char* encName24 = json.getDoc()["24"]["enc_names"][String(i)] | "";
+                static const char* encDflt[8] = {"Master Vol.", "Cue Vol.", "BPM", "Scroll Scn.", "Track Vol.", "Track Pan", "Song Pos.", "Sel. Param"};
+                static const char* btnDflt[8] = {"Metronome", "Arm", "Play", "Laun. Scn.", "Mute", "Solo", "Arr. Loop", "Ret. Dflt."};
+                const char* encName24 = json.getDoc()["24"]["enc_names"][String(i)] | encDflt[i];
                 strncpy(_presets[24].encoder[i].controlName, encName24, sizeof(_presets[24].encoder[i].controlName) - 1);
-                const char* btnName24 = json.getDoc()["24"]["btn_names"][String(i)] | "";
+                const char* btnName24 = json.getDoc()["24"]["btn_names"][String(i)] | btnDflt[i];
                 strncpy(_presets[24].buttons_short[i].controlName, btnName24, sizeof(_presets[24].buttons_short[i].controlName) - 1);
             } else if (_preset == 25) {
                 // Device: encoders CC 10-17, buttons CC 20-27

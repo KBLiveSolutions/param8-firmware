@@ -479,8 +479,11 @@ void onSysEx(const uint8_t *sysex, size_t len, bool fromSerial)
       : controls.getEncoderAt(preset, idx);
     strncpy(ctrl.controlName, name, sizeof(ctrl.controlName) - 1);
 
-    const char* jsonKey = isButton ? "btn_names" : "enc_names";
-    json.getDoc()[String(preset)][jsonKey][String(idx)] = name;
+    if (preset == 24) {
+      const char* jsonKey = isButton ? "btn_names" : "enc_names";
+      json.getDoc()[String(preset)][jsonKey][String(idx)] = name;
+      json.save();
+    }
 
     if (preset == controls.getPreset() && !isSelectingPreset()) {
       updateFaderTitles();
@@ -509,7 +512,15 @@ void onSysEx(const uint8_t *sysex, size_t len, bool fromSerial)
     uint8_t idx = sysex[4];
     uint8_t on = sysex[5];
     if (preset < 24 && idx < 8) {
-      controls.getEncoderAt(preset, idx).hasWatcher = on != 0;
+      MidiControl& enc = controls.getEncoderAt(preset, idx);
+      enc.hasWatcher = on != 0;
+      if (!on) {
+        enc.controlName[0] = '\0';
+        if (preset == controls.getPreset() && !isSelectingPreset()) {
+          updateFaderTitles();
+          showDisplay();
+        }
+      }
     }
     break;
   }
