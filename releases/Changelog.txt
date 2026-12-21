@@ -2,7 +2,7 @@
   param8 Firmware Changelog
 ================================================================================
 
-v1.1.1 — in progress
+v1.1.1 — 2026-12-14
 --------------------
 
     Device mode :
@@ -28,32 +28,8 @@ v1.1.1 — in progress
 
     Global mode :
 
-    - Control names are now consistent whether Live is connected or not.
-      Previously, names like "Master Vol." appeared shorter at boot before
-      Live connected.
-
-    - BPM, Scene Select and Song Position now show their current Live values
-      as soon as you enter Global mode, without needing to touch an encoder.
-
-    - All control names (Master Vol., Cue Vol., Volume, Pan, Sends, Groove,
-      Selected Param.) are shown immediately on entering Global mode.
-
-    - Reassigning a Global encoder function in the editor now moves the
-      displaced function to the freed slot, instead of leaving two slots with
-      the same function.
-
-    - After saving from the editor, Global mode values update in Live
-      immediately without needing to switch preset.
-
-    - In Dynamic layout, the value-only display (value shown at rest, no
-      label) correctly follows the function regardless of which slot it is
-      in. Moving BPM, Scene Select etc. to a different slot now works as
-      expected.
-
-    - Groove now shows its label alongside the percentage value.
-
-    - Fixed: button LED states could be wrong after reassigning a button
-      function from the editor.
+    - Several display and editor-sync fixes: control names, Live values,
+      function reassignment, and button LEDs.
 
     Auto-named controls (double-latch) :
 
