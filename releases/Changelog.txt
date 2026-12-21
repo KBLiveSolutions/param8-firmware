@@ -2,6 +2,46 @@
   param8 Firmware Changelog
 ================================================================================
 
+v1.1.1 — 2026-12-14
+--------------------
+
+    Device mode :
+
+    - Buttons 3 and 4 (Device On / Capture) can now be assigned any DAW
+      action from a new Device tab in the editor.
+
+    - "Go to Preset" now includes Global and Device as destinations.
+
+    Device Lock :
+
+    - The Device Lock LED is now lit when navigating independently (free to
+      browse tracks without affecting Live's selection), and off when
+      following the blue hand. Previously the LED logic was inverted.
+
+    - Fixed: the Device Lock button LED in the Settings page was also showing
+      the wrong state.
+
+    - Device Lock state and LED brightness are now saved across reboots.
+
+    - In independent navigation mode, browsing tracks on param8 no longer
+      changes the selected track in Live.
+
+    Global mode :
+
+    - Several display and editor-sync fixes: control names, Live values,
+      function reassignment, and button LEDs.
+
+    Auto-named controls (double-latch) :
+
+    - When you open a set that doesn't contain a previously auto-named
+      parameter, the control now reverts to its default name instead of
+      keeping the old one.
+
+    - When re-opening a set with auto-named controls, both the parameter
+      name and its current value are restored immediately on connection.
+
+--------------------------------------------------------------------------------
+
 v1.1.0 — 2026-11-20
 --------------------
  

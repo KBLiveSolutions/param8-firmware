@@ -16,6 +16,11 @@ extern bool revertMode;
 extern unsigned long lastInputTime;
 extern unsigned long lastButtonReleaseTime[8];
 extern uint8_t presetTable;
+extern bool    presetJustSelected;
+extern bool    pendingPresetSave;
+extern bool    pendingFullRedraw;
+extern unsigned long lastPresetNavTime;
+extern uint8_t navPresetCursor;
 
 void onButtonShortPress(uint8_t idx);
 void onRelativeEncoderChange(uint8_t idx, int value);
@@ -43,4 +48,6 @@ bool isSelectingPreset();
 void checkSmoothProgress();
 void onSmoothStateUpdatedFromEditor();
 extern bool deviceLocked;
+extern uint8_t lastControlIdx;
+extern bool lastControlIsButton;
 void setDeviceLockState(bool locked);

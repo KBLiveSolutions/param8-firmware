@@ -149,16 +149,25 @@ void ControlsManager::setDefaults() {
                 _presets[24].encoder[i].isFunction = true;
                 _presets[24].buttons_short[i].fnId = json.getDoc()["global"]["btn"][String(i)] | 1;
                 _presets[24].buttons_short[i].isFunction = true;
-                const char* encName24 = json.getDoc()["24"]["enc_names"][String(i)] | "";
+                static const char* encDflt[8] = {"Master Vol.", "Cue Vol.", "BPM", "Scroll Scn.", "Track Vol.", "Track Pan", "Song Pos.", "Sel. Param"};
+                static const char* btnDflt[8] = {"Metronome", "Arm", "Play", "Laun. Scn.", "Mute", "Solo", "Arr. Loop", "Ret. Dflt."};
+                const char* encName24 = json.getDoc()["24"]["enc_names"][String(i)] | encDflt[i];
                 strncpy(_presets[24].encoder[i].controlName, encName24, sizeof(_presets[24].encoder[i].controlName) - 1);
-                const char* btnName24 = json.getDoc()["24"]["btn_names"][String(i)] | "";
+                const char* btnName24 = json.getDoc()["24"]["btn_names"][String(i)] | btnDflt[i];
                 strncpy(_presets[24].buttons_short[i].controlName, btnName24, sizeof(_presets[24].buttons_short[i].controlName) - 1);
             } else if (_preset == 25) {
-                // Device: encoders CC 10-17, buttons CC 20-27 (button 3: CC 29 = Capture)
+                // Device: encoders CC 10-17, buttons CC 20-27
+                // Buttons 2 (Device On) and 3 (Capture) are user-configurable
                 setEncoder(_preset, i, MIDI_CC, 10 + i, 7);
-                if (i == 3) {
-                    // Capture: CC 29 → capture_midi() via Remote Script interception
-                    setButtonShort(_preset, i, MIDI_CC, 29, 7, false);
+                if (i == 2 || i == 3) {
+                    uint8_t defaultFnId = (i == 2) ? 22 : 29;
+                    int saved = json.getDoc()["device"]["btn"][String(i)] | -1;
+                    uint8_t fnId = (saved >= 0 && saved <= 127) ? (uint8_t)saved : defaultFnId;
+                    setButtonShort(_preset, i, MIDI_CC, fnId, 7, false);
+                    _presets[_preset].buttons_short[i].isFunction = true;
+                    _presets[_preset].buttons_short[i].fnId = fnId;
+                    const char* btnName25 = json.getDoc()["25"]["btn_names"][String(i)] | "";
+                    strncpy(_presets[_preset].buttons_short[i].controlName, btnName25, sizeof(_presets[_preset].buttons_short[i].controlName) - 1);
                 } else {
                     setButtonShort(_preset, i, MIDI_CC, 20 + i, 7, false);
                 }
@@ -216,7 +225,7 @@ void ControlsManager::setDefaults() {
 void ControlsManager::onMidiValueChange(uint8_t channel, uint8_t control, uint8_t value) {
     
     for (int i = 0; i < 8; ++i) {
-        if (getEncoder(i).channel == channel && getEncoder(i).number == control) {
+        if (!getEncoder(i).isFunction && getEncoder(i).channel == channel && getEncoder(i).number == control) {
             getEncoder(i).value = value;
             faders[i]->setValue(value);
             encoders.positions[i] = value;
@@ -234,13 +243,13 @@ void ControlsManager::onMidiValueChange(uint8_t channel, uint8_t control, uint8_
                 encoders.positions[i] = value;
             }
         }
-        if (getButtonShort(i).channel == channel && getButtonShort(i).number == control) {
+        if (channel == 7 && getButtonShort(i).isFunction && getButtonShort(i).fnId == control) {
+            getButtonShort(i).value = value;
+            faders[i]->updateButtonName(value > 63);
+        } else if (!getButtonShort(i).isFunction && getButtonShort(i).channel == channel && getButtonShort(i).number == control) {
             getButtonShort(i).value = value;
             bool on = (getButtonShort(i).type == MIDI_NOTE) ? (value == 127) : (value > 63);
             faders[i]->updateButtonName(on);
-        } else if (channel == 7 && getButtonShort(i).isFunction && getButtonShort(i).fnId == control) {
-            getButtonShort(i).value = value;
-            faders[i]->updateButtonName(value > 63);
         }
     }
 }

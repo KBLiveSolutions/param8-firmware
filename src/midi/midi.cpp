@@ -350,6 +350,8 @@ void onSysEx(const uint8_t *sysex, size_t len, bool fromSerial)
     }
     uint8_t preset = controls.getPreset();
     sendPresetSysEx(preset);
+    { uint8_t lockPkt[5] = {0xF0, 0x6F, 0x2A, (uint8_t)(deviceLocked ? 1 : 0), 0xF7};
+      usb_midi.write(lockPkt, 5); }
     if (!wasConnected && scriptOk && !isSelectingPreset()) {
       if (preset == 25 || preset == 24) {
         updateFaderTitles();
@@ -463,7 +465,7 @@ void onSysEx(const uint8_t *sysex, size_t len, bool fromSerial)
     uint8_t preset = sysex[3];
     uint8_t idx = sysex[4];
     uint8_t isButton = sysex[5];
-    if (preset > 24 || idx >= 8) break;
+    if (preset > 25 || idx >= 8) break;
 
     char name[20] = {0};
     size_t nameLen = 0;
@@ -477,8 +479,11 @@ void onSysEx(const uint8_t *sysex, size_t len, bool fromSerial)
       : controls.getEncoderAt(preset, idx);
     strncpy(ctrl.controlName, name, sizeof(ctrl.controlName) - 1);
 
-    const char* jsonKey = isButton ? "btn_names" : "enc_names";
-    json.getDoc()[String(preset)][jsonKey][String(idx)] = name;
+    if (preset == 24) {
+      const char* jsonKey = isButton ? "btn_names" : "enc_names";
+      json.getDoc()[String(preset)][jsonKey][String(idx)] = name;
+      json.save();
+    }
 
     if (preset == controls.getPreset() && !isSelectingPreset()) {
       updateFaderTitles();
@@ -507,7 +512,15 @@ void onSysEx(const uint8_t *sysex, size_t len, bool fromSerial)
     uint8_t idx = sysex[4];
     uint8_t on = sysex[5];
     if (preset < 24 && idx < 8) {
-      controls.getEncoderAt(preset, idx).hasWatcher = on != 0;
+      MidiControl& enc = controls.getEncoderAt(preset, idx);
+      enc.hasWatcher = on != 0;
+      if (!on) {
+        enc.controlName[0] = '\0';
+        if (preset == controls.getPreset() && !isSelectingPreset()) {
+          updateFaderTitles();
+          showDisplay();
+        }
+      }
     }
     break;
   }
@@ -560,8 +573,29 @@ void onSysEx(const uint8_t *sysex, size_t len, bool fromSerial)
     uint8_t idx  = sysex[3];
     uint8_t fnId = sysex[4];
     if (idx >= 8) break;
+    uint8_t oldFnId = controls.getEncoderAt(24, idx).fnId;
+    // Swap: if another slot already has fnId, give it this slot's old fnId
+    for (int j = 0; j < 8; ++j) {
+      if (j != idx && controls.getEncoderAt(24, j).fnId == fnId) {
+        controls.getEncoderAt(24, j).fnId = oldFnId;
+        json.getDoc()["global"]["enc"][String(j)] = oldFnId;
+        if (fromSerial) {
+          uint8_t swapPkt[6] = { 0xF0, 0x6F, 0x1C, (uint8_t)j, oldFnId, 0xF7 };
+          usb_midi.write(swapPkt, 6);
+        }
+        break;
+      }
+    }
     controls.getEncoderAt(24, idx).fnId = fnId;
     json.getDoc()["global"]["enc"][String(idx)] = fnId;
+    if (fromSerial) {
+      uint8_t fwdPkt[6] = { 0xF0, 0x6F, 0x1C, idx, fnId, 0xF7 };
+      usb_midi.write(fwdPkt, 6);
+      if (controls.getPreset() == 24) {
+        updateFaderTitles();
+        showDisplay();
+      }
+    }
     break;
   }
   case 0x1D:
@@ -572,6 +606,11 @@ void onSysEx(const uint8_t *sysex, size_t len, bool fromSerial)
     if (idx >= 8) break;
     controls.getButtonShortAt(24, idx).fnId = fnId;
     json.getDoc()["global"]["btn"][String(idx)] = fnId;
+    if (fromSerial) {
+      // Forward to Python script so Live can re-sync button LEDs
+      uint8_t fwdPkt[6] = { 0xF0, 0x6F, 0x1D, idx, fnId, 0xF7 };
+      usb_midi.write(fwdPkt, 6);
+    }
     break;
   }
   case 0x1E:
@@ -706,6 +745,10 @@ void onSysEx(const uint8_t *sysex, size_t len, bool fromSerial)
     // Explicit save-to-flash from editor (sent after a full preset Send)
     json.save();
     if (!isSelectingPreset()) { updateFaderTitles(); showDisplay(); }
+    if (fromSerial) {
+      uint8_t pkt[5] = { 0xF0, 0x6F, 0x27, 0x00, 0xF7 };
+      usb_midi.write(pkt, 5);
+    }
     break;
   }
   case 0x29:
@@ -748,6 +791,28 @@ void onSysEx(const uint8_t *sysex, size_t len, bool fromSerial)
       uint8_t fwdPkt[5] = {0xF0, 0x6F, 0x2A, (uint8_t)(sysex[3] & 0x01), 0xF7};
       usb_midi.write(fwdPkt, 5);
     }
+    break;
+  }
+  case 0x2B:
+  {
+    // Request device button config: F0 6F 2B 00 F7
+    // Reply via serial with 0x2C for each configurable button (indices 2 and 3)
+    for (uint8_t i = 2; i <= 3; i++) {
+      uint8_t pkt[6] = { 0xF0, 0x6F, 0x2C, i, controls.getButtonShortAt(25, i).fnId, 0xF7 };
+      serialEditorSend(pkt, 6);
+      delay(2);
+    }
+    break;
+  }
+  case 0x2C:
+  {
+    // Set device button fnId: F0 6F 2C <idx> <fnId> F7
+    uint8_t idx  = sysex[3];
+    uint8_t fnId = sysex[4];
+    if (idx != 2 && idx != 3) break;
+    controls.getButtonShortAt(25, idx).fnId = fnId;
+    json.getDoc()["device"]["btn"][String(idx)] = (int)fnId;
+    json.save();
     break;
   }
   default:
