@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include <Adafruit_TinyUSB.h>
+#include "pico/bootrom.h"
 #include "midi.h"
 #include "../core/controls.h"
 #include "../core/actions.h"
@@ -815,6 +816,10 @@ void onSysEx(const uint8_t *sysex, size_t len, bool fromSerial)
     json.save();
     break;
   }
+  case 0x2D:
+    // Reboot to UF2 bootloader (BOOTSEL): F0 6F 2D F7
+    reset_usb_boot(0, 0);
+    break;
   default:
     break;
   }
