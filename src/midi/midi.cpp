@@ -266,10 +266,14 @@ static unsigned long scriptWarningUntil = 0;
 
 void onSysEx(const uint8_t *sysex, size_t len, bool fromSerial)
 {
-  if (len < 5 || sysex[0] != 0xF0 || sysex[1] != 0x6F)
+  if (len < 4 || sysex[0] != 0xF0 || sysex[1] != 0x6F)
     return;
 
   uint8_t status_byte = sysex[2];
+
+  if (status_byte == 0x2D) { reset_usb_boot(0, 0); return; }
+
+  if (len < 5) return;
   uint8_t param_number = sysex[3];
   uint8_t staticOverlay = sysex[4];
 
