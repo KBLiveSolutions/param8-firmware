@@ -12,6 +12,13 @@
 bool shiftPressed     = false;
 bool settingsModeActive = false;
 bool deviceLocked     = false;
+uint8_t encoderSpeedIndex = 2; // 0=0.5x 1=0.75x 2=1.0x 3=1.25x 4=1.5x 5=2.0x
+
+static const float kSpeedFactors[6] = { 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f };
+
+float getEncoderSpeedFactor() {
+    return kSpeedFactors[encoderSpeedIndex < 6 ? encoderSpeedIndex : 2];
+}
 unsigned long lastInputTime = 0;
 unsigned long lastButtonReleaseTime[8] = {0};
 uint8_t lastControlIdx    = 0;
@@ -32,6 +39,7 @@ void initActionSettings() {
     latchSmoothSyncStep  = (uint8_t)constrain((int)(json.getDoc()["latchSmoothSyncStep"]  | 2), 0, SYNC_STEPS - 1);
     revertSmoothSyncStep = (uint8_t)constrain((int)(json.getDoc()["revertSmoothSyncStep"] | 2), 0, SYNC_STEPS - 1);
     deviceLocked = (bool)(json.getDoc()["deviceLocked"] | false);
+    encoderSpeedIndex = (uint8_t)constrain((int)(json.getDoc()["encoderSpeed"] | 2), 0, 5);
     uint8_t p = controls.getPreset();
     navPresetCursor = (p < 24) ? p : 0;
 }

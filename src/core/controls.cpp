@@ -368,6 +368,9 @@ void ControlsManager::getPresetControls(uint8_t preset) {
         uint8_t versionPacket[7] = { 240, 111, 0x14, FW_VERSION_MAJOR, FW_VERSION_MINOR, FW_VERSION_PATCH, 247 };
         usb_midi.write(versionPacket, 7);
         serialEditorSend(versionPacket, 7);
+        uint8_t speedPacket[5] = { 240, 111, 0x2E, encoderSpeedIndex, 247 };
+        usb_midi.write(speedPacket, 5);
+        serialEditorSend(speedPacket, 5);
     }
 }
 

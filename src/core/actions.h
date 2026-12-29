@@ -50,4 +50,6 @@ void onSmoothStateUpdatedFromEditor();
 extern bool deviceLocked;
 extern uint8_t lastControlIdx;
 extern bool lastControlIsButton;
+extern uint8_t encoderSpeedIndex;
 void setDeviceLockState(bool locked);
+float getEncoderSpeedFactor();

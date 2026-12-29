@@ -2,6 +2,7 @@
 #include "encoders.h"
 #include "../core/actions.h"
 #include "../core/controls.h"
+#include <math.h>
 
 #include "../view/display.h"
 
@@ -56,6 +57,9 @@ void  Encoders::read(){
       float t = float(dt_clamped - dt_min) / float(dt_max - dt_min);
       float factor = isHiRes ? ((1.0f - t) * (1.0f - t) * (1.0f - t)) : (1.0f - t * t);
       int gain = int(gain_min + (gain_max - gain_min) * factor);
+
+      float speedFactor = getEncoderSpeedFactor();
+      gain = max(1, (int)roundf(gain * speedFactor));
 
       if (isRelative) onRelativeEncoderChange(i, delta * gain);
       else onAbsoluteEncoderChange(i, delta * gain);

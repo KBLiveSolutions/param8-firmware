@@ -570,6 +570,8 @@ void onSysEx(const uint8_t *sysex, size_t len, bool fromSerial)
     serialEditorSend(ledPkt, 5);
     uint8_t dlPkt[5] = {0xF0, 0x6F, 0x2A, deviceLocked ? 1u : 0u, 0xF7};
     serialEditorSend(dlPkt, 5);
+    uint8_t speedPkt[5] = {0xF0, 0x6F, 0x2E, encoderSpeedIndex, 0xF7};
+    serialEditorSend(speedPkt, 5);
     break;
   }
   case 0x1C:
@@ -824,6 +826,15 @@ void onSysEx(const uint8_t *sysex, size_t len, bool fromSerial)
     // Reboot to UF2 bootloader (BOOTSEL): F0 6F 2D F7
     reset_usb_boot(0, 0);
     break;
+  case 0x2E:
+  {
+    // Encoder speed index: F0 6F 2E <0-5> F7
+    if (len < 4) break;
+    encoderSpeedIndex = (uint8_t)constrain((int)sysex[3], 0, 5);
+    json.getDoc()["encoderSpeed"] = (int)encoderSpeedIndex;
+    json.save();
+    break;
+  }
   default:
     break;
   }
