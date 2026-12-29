@@ -46,6 +46,7 @@ void onRelativeEncoderChange(uint8_t idx, int delta)
         else if (idx == 1) handleSettingsScreensaver(delta);
         else if (idx == 2) handleSettingsLatchSmooth(delta);
         else if (idx == 3) handleSettingsRevertSmooth(delta);
+        else if (idx == 6) handleSettingsEncoderSpeed(delta);
         return;
     }
     if (isSelectingPreset()) {
@@ -110,6 +111,7 @@ void onAbsoluteEncoderChange(uint8_t idx, int delta)
         else if (idx == 1) handleSettingsScreensaver(delta);
         else if (idx == 2) handleSettingsLatchSmooth(delta);
         else if (idx == 3) handleSettingsRevertSmooth(delta);
+        else if (idx == 6) handleSettingsEncoderSpeed(delta);
         return;
     }
     if (isSelectingPreset()) {

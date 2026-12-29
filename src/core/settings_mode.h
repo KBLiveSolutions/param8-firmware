@@ -13,6 +13,7 @@ void handleSettingsBrightness(int delta);
 void handleSettingsScreensaver(int delta);
 void handleSettingsLatchSmooth(int delta);
 void handleSettingsRevertSmooth(int delta);
+void handleSettingsEncoderSpeed(int delta);
 void checkSettingsPending();
 void markSettingsPendingSave();
 void restoreSettingsFaders();

@@ -11,6 +11,8 @@
 const unsigned long ssStepsSec[]  = {0, 60, 120, 300, 600, 1800, 3600, 7200};
 const char* const   ssStepLabels[] = {"Off", "1 min", "2 min", "5 min", "10 min", "30 min", "1 h", "2 h"};
 
+static const char* const speedLabels[6] = {"0.5x", "0.75x", "1x", "1.25x", "1.5x", "2x"};
+
 uint8_t screensaverLevel = 3;
 
 struct FaderSaveState {
@@ -21,7 +23,7 @@ struct FaderSaveState {
     uint8_t numQuantizedItems;
     bool buttonState;
 };
-static FaderSaveState settingsSaved[6];
+static FaderSaveState settingsSaved[7];
 
 static bool settingsPendingSave = false;
 static bool pendingSmoothSave = false;
@@ -35,7 +37,7 @@ void initSettingsMode() {
 }
 
 void enterSettingsMode() {
-    for (int i = 0; i < 6; ++i) {
+    for (int i = 0; i < 7; ++i) {
         strncpy(settingsSaved[i].paramName,  faders[i]->paramName,  20);
         strncpy(settingsSaved[i].title,      faders[i]->title,      20);
         strncpy(settingsSaved[i].buttonName, faders[i]->buttonName, 20);
@@ -136,6 +138,15 @@ void drawSettingsPage() {
     strncpy(faders[5]->buttonText, "Dev.Lock", 20);
     strncpy(faders[5]->buttonName, "Dev.Lock", 20);
     faders[5]->draw();
+    faders[6]->disabled   = false;
+    faders[6]->dimmed     = false;
+    faders[6]->valueOnly  = false;
+    faders[6]->showingValue = false;
+    faders[6]->setQuantized(6);
+    faders[6]->setParamName("Knob Speed");
+    faders[6]->value = encoderSpeedIndex * 127 / 5;
+    strncpy(faders[6]->buttonName, speedLabels[encoderSpeedIndex], 20);
+    faders[6]->draw();
     flushDisplays();
 }
 
@@ -212,6 +223,20 @@ void handleSettingsRevertSmooth(int delta) {
     serialEditorSend(pkt, 7);
 }
 
+void handleSettingsEncoderSpeed(int delta) {
+    int newIdx = (int)encoderSpeedIndex + (delta > 0 ? 1 : -1);
+    encoderSpeedIndex = (uint8_t)constrain(newIdx, 0, 5);
+    faders[6]->value = encoderSpeedIndex * 127 / 5;
+    strncpy(faders[6]->buttonName, speedLabels[encoderSpeedIndex], 20);
+    strncpy(faders[6]->buttonText, speedLabels[encoderSpeedIndex], 20);
+    faders[6]->draw();
+    flushDisplays();
+    json.getDoc()["encoderSpeed"] = (int)encoderSpeedIndex;
+    settingsPendingSave = true;
+    uint8_t pkt[5] = {0xF0, 0x6F, 0x2E, encoderSpeedIndex, 0xF7};
+    serialEditorSend(pkt, 5);
+}
+
 void checkSettingsPending() {
     if (pendingSmoothSave && millis() - pendingSmoothSaveTime >= 500) {
         pendingSmoothSave = false;
@@ -228,7 +253,7 @@ void markSettingsPendingSave() {
 }
 
 void restoreSettingsFaders() {
-    for (int i = 0; i < 6; ++i) {
+    for (int i = 0; i < 7; ++i) {
         strncpy(faders[i]->paramName,  settingsSaved[i].paramName,  20);
         strncpy(faders[i]->title,      settingsSaved[i].title,      20);
         strncpy(faders[i]->buttonName, settingsSaved[i].buttonName, 20);
