@@ -156,7 +156,11 @@ The project is structured modularly to make changes easier:
 
 ## License
 
-No license file is currently published in this repository.
+Copyright (C) 2026 KBLiveSolutions
+
+The Param8 firmware is free software, released under the [GNU General Public License v3.0](LICENSE).
+
+Third-party components keep their own licenses, including the `PicoGFX_SSD1322` library ([BSD 3-Clause](lib/PicoGFX_SSD1322/LICENSE.md)).
 
 ## Author
 
